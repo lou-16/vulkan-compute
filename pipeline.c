@@ -9,6 +9,7 @@
 VkPipeline pipeline = VK_NULL_HANDLE;
 VkPipelineLayout PipelineLayout = VK_NULL_HANDLE;
 extern VkDevice LogicalDevice;
+VkDescriptorSetLayout DescriptorSetLayout = VK_NULL_HANDLE;
 
 VkShaderModule CreateComputeShader()
 {
@@ -42,11 +43,48 @@ VkShaderModule CreateComputeShader()
     return shaderModule;
 }
 
+VkDescriptorSetLayout layout;
+
+void CreateDescriptorsetLayout(void) 
+{
+
+    VkDescriptorSetLayoutBinding bindings[2] = {{
+        .binding = 0, 
+        .descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
+        .descriptorCount = 1,
+        .stageFlags = VK_SHADER_STAGE_COMPUTE_BIT
+    },{
+        .binding = 1, 
+        .descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
+        .descriptorCount = 1,
+        .stageFlags = VK_SHADER_STAGE_COMPUTE_BIT
+    }};
+
+    VkDescriptorSetLayoutCreateInfo createInfo;
+    memset(&createInfo, 0, sizeof(createInfo));
+    createInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
+    createInfo.bindingCount = 2;
+    createInfo.pBindings = bindings;
+
+    VkResult res = vkCreateDescriptorSetLayout(LogicalDevice,  &createInfo, NULL, &DescriptorSetLayout);
+    if(res != VK_SUCCESS){
+        printf(
+            "failed to create descriptor set layout handle"
+        );
+        return;
+    };
+
+}
+
 void CreatePipelineLayout(){
+
+    CreateDescriptorsetLayout();
 
     VkPipelineLayoutCreateInfo createLayout;
     memset(&createLayout, 0, sizeof(createLayout));
     createLayout.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+    createLayout.pSetLayouts = &DescriptorSetLayout;
+    createLayout.setLayoutCount = 1;
 
     if(vkCreatePipelineLayout(
         LogicalDevice, 
@@ -91,6 +129,7 @@ void CreatePipeline() {
 
 void DestroyPipeline()
 {
+    if(layout != VK_NULL_HANDLE) vkDestroyDescriptorSetLayout(LogicalDevice,layout, NULL);
     if(PipelineLayout != VK_NULL_HANDLE) vkDestroyPipelineLayout(LogicalDevice, PipelineLayout, NULL);
     if(pipeline != VK_NULL_HANDLE) vkDestroyPipeline(LogicalDevice, pipeline, NULL);
 }

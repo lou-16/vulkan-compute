@@ -1,15 +1,11 @@
-#include "log.h"
-#include <_string.h>
-#include <stdio.h>
-#include <vulkan/vulkan.h>
-#include <string.h>
 #include "compute.h"
-#include "device.h"
-#include "vulkan/vk_platform.h"
-#include "vulkan/vulkan_core.h"
 #include "pipeline.h"
+#include "vulkan/vulkan_core.h"
+#include <stdio.h>
 
 VkCommandBuffer CommandBuf = VK_NULL_HANDLE;
+VkDescriptorSet DescriptorSet = VK_NULL_HANDLE;
+VkDescriptorPool descriptorPool = VK_NULL_HANDLE;
 
 void PrepareCommandBuffer(void) {
 
@@ -35,15 +31,33 @@ void PrepareCommandBuffer(void) {
         return;
     };
 
-    vkCmdBindPipeline(CommandBuf, VK_PIPELINE_BIND_POINT_COMPUTE, pipeline);
 
+    vkCmdBindPipeline(CommandBuf, VK_PIPELINE_BIND_POINT_COMPUTE, pipeline);
+    vkCmdBindDescriptorSets(CommandBuf, VK_PIPELINE_BIND_POINT_COMPUTE, PipelineLayout, 0, 2, &DescriptorSet, 0, NULL);
     vkCmdDispatch(CommandBuf, 1, 1, 1);
+   
     if(vkEndCommandBuffer(CommandBuf) != VK_SUCCESS){
         Log("info","failed to end command buffer\n");
         return;
     };
     return;
 }
+
+void CreateDescriptorSet(){
+
+    VkDescriptorSetAllocateInfo allocateInfo;
+    memset(&allocateInfo, 0, sizeof(allocateInfo));
+    allocateInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+    allocateInfo.descriptorSetCount = 1;
+    allocateInfo.pSetLayouts = &DescriptorSetLayout;
+    allocateInfo.descriptorPool = descriptorPool;
+
+    if(vkAllocateDescriptorSets(LogicalDevice, &allocateInfo, &DescriptorSet) != VK_SUCCESS){
+        printf("failed to allocate descriptor set\n");
+        return;
+    }   
+
+}   
 
 void compute(){
 
@@ -76,4 +90,9 @@ void compute(){
 
     vkDestroyFence(LogicalDevice, fence, NULL);
     return;
+}
+
+void DestroyCommandBuffer()
+{
+
 }

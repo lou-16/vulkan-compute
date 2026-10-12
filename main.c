@@ -7,6 +7,7 @@ int main( int argc, char** argv)
     CreateInstance();
     GetPhysicalDevice();
     CreateDeviceAndCommandQueue();
+    CreateDescriptorSet();
     CreatePipeline();
     CreateCommandPool();
     PrepareCommandBuffer();

@@ -4,6 +4,7 @@
 
 extern VkPipeline pipeline;
 extern VkPipelineLayout PipelineLayout;
+extern VkDescriptorSetLayout DescriptorSetLayout;
 
 void CreatePipeline();
 void DestroyPipeline();

@@ -8,6 +8,19 @@
 VkPhysicalDevice PhysicalDevice = VK_NULL_HANDLE;
 VkInstance Instance = VK_NULL_HANDLE;
 
+
+void printUsefulInfoRegardingDevices(VkPhysicalDevice* devices, size_t len){    
+    for(int i = 0; i < len; i++){
+        printf("Device Index: %d\n", i);
+        VkPhysicalDeviceProperties properties;
+        memset(&properties, 0, sizeof(properties));
+        vkGetPhysicalDeviceProperties(devices[i], &properties);
+        printf("Device Name: %s\n", properties.deviceName);
+        printf("Device ID: %s\n", properties.deviceID);
+        printf("Device Type: %s\n", properties.deviceType);
+    }
+}
+
 void GetPhysicalDevice()
 {
     VkPhysicalDevice devices[100];
@@ -24,6 +37,8 @@ void GetPhysicalDevice()
         Log("info","enumerating physical devices failed with error: %d\n", result);
     }
 
+    printUsefulInfoRegardingDevices(devices, sizeof(devices) / sizeof(VkPhysicalDevice));
+
     PhysicalDevice = devices[0];
 
     VkPhysicalDeviceProperties physicalDeviceProperties;
@@ -36,6 +51,7 @@ void GetPhysicalDevice()
 
 }
 
+
 void CreateInstance()
 {
     VkInstanceCreateInfo CreateInfo;
@@ -45,8 +61,9 @@ void CreateInstance()
         "VK_KHR_portability_enumeration"
     };
 
-    const char* vkLayers = {
-        "VK_LAYER_KHRONOS_validation"
+    const char* vkLayers[] = {
+        "VK_LAYER_KHRONOS_validation",
+        "VK_KHR_portability_subset"
     };
 
     CreateInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
@@ -54,7 +71,7 @@ void CreateInstance()
     CreateInfo.enabledExtensionCount = 1;
     CreateInfo.ppEnabledExtensionNames = vkExtensions;
     CreateInfo.enabledLayerCount = 1;
-    CreateInfo.ppEnabledLayerNames = &vkLayers;
+    CreateInfo.ppEnabledLayerNames = vkLayers;
 
 
     VkResult result = vkCreateInstance(&CreateInfo, NULL, &Instance);
