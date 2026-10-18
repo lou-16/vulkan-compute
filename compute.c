@@ -1,6 +1,7 @@
 #include "compute.h"
 #include "pipeline.h"
 #include "vulkan/vulkan_core.h"
+#include <assert.h>
 #include <stdio.h>
 
 VkCommandBuffer CommandBuf = VK_NULL_HANDLE;
@@ -33,7 +34,7 @@ void PrepareCommandBuffer(void) {
 
 
     vkCmdBindPipeline(CommandBuf, VK_PIPELINE_BIND_POINT_COMPUTE, pipeline);
-    vkCmdBindDescriptorSets(CommandBuf, VK_PIPELINE_BIND_POINT_COMPUTE, PipelineLayout, 0, 2, &DescriptorSet, 0, NULL);
+    vkCmdBindDescriptorSets(CommandBuf, VK_PIPELINE_BIND_POINT_COMPUTE, PipelineLayout, 0, 1, &DescriptorSet, 0, NULL);
     vkCmdDispatch(CommandBuf, 1, 1, 1);
    
     if(vkEndCommandBuffer(CommandBuf) != VK_SUCCESS){
@@ -45,12 +46,17 @@ void PrepareCommandBuffer(void) {
 
 void CreateDescriptorSet(){
 
+    CreateDescriptorPool();
+
     VkDescriptorSetAllocateInfo allocateInfo;
     memset(&allocateInfo, 0, sizeof(allocateInfo));
     allocateInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
     allocateInfo.descriptorSetCount = 1;
     allocateInfo.pSetLayouts = &DescriptorSetLayout;
     allocateInfo.descriptorPool = descriptorPool;
+    allocateInfo.pSetLayouts = &DescriptorSetLayout;
+
+    assert(&DescriptorSetLayout != VK_NULL_HANDLE);
 
     if(vkAllocateDescriptorSets(LogicalDevice, &allocateInfo, &DescriptorSet) != VK_SUCCESS){
         printf("failed to allocate descriptor set\n");
@@ -65,7 +71,7 @@ void compute(){
     VkFenceCreateInfo fenceCreateInfo;
     memset(&fenceCreateInfo, 0, sizeof(fenceCreateInfo));
     fenceCreateInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
-    fenceCreateInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
+    fenceCreateInfo.flags = 0;
 
     if(vkCreateFence(LogicalDevice, &fenceCreateInfo, NULL, &fence) != VK_SUCCESS){
         Log("error",  "failed to created fence\n");
@@ -78,7 +84,7 @@ void compute(){
     submitInfo.commandBufferCount = 1;
     submitInfo.pCommandBuffers = &CommandBuf;
 
-    if(vkQueueSubmit(ComputingQueue, 1, &submitInfo, NULL) != VK_SUCCESS){
+    if(vkQueueSubmit(ComputingQueue, 1, &submitInfo, fence) != VK_SUCCESS){
         Log("info","failed to submit compute queue to GPU, sory :(\n");
         return;
     };

@@ -8,3 +8,4 @@ extern VkDescriptorSetLayout DescriptorSetLayout;
 
 void CreatePipeline();
 void DestroyPipeline();
+void CreateDescriptorSetLayout();

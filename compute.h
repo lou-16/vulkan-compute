@@ -8,9 +8,9 @@
 #include "log.h"
 
 
-VkCommandBuffer CommandBuf;
-VkDescriptorSet DescriptorSet;
-VkDescriptorPool descriptorPool;
+extern VkCommandBuffer CommandBuf;
+extern VkDescriptorSet DescriptorSet;
+extern VkDescriptorPool descriptorPool;
 
 
 void compute(void);

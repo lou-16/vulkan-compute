@@ -43,9 +43,9 @@ VkShaderModule CreateComputeShader()
     return shaderModule;
 }
 
-VkDescriptorSetLayout layout;
+//VkDescriptorSetLayout layout;
 
-void CreateDescriptorsetLayout(void) 
+void CreateDescriptorSetLayout(void) 
 {
 
     VkDescriptorSetLayoutBinding bindings[2] = {{
@@ -78,7 +78,7 @@ void CreateDescriptorsetLayout(void)
 
 void CreatePipelineLayout(){
 
-    CreateDescriptorsetLayout();
+    //CreateDescriptorSetLayout();
 
     VkPipelineLayoutCreateInfo createLayout;
     memset(&createLayout, 0, sizeof(createLayout));
@@ -97,9 +97,16 @@ void CreatePipelineLayout(){
         };
 }
 
+VkShaderModule shader_module = VK_NULL_HANDLE;
+
 void CreatePipeline() {
 
     CreatePipelineLayout();
+    shader_module = CreateComputeShader();
+    if(shader_module == VK_NULL_HANDLE){
+        printf("failed to create shader module\n");
+        return;
+    }
 
     VkComputePipelineCreateInfo createPipeline;
     memset(&createPipeline, 0, sizeof(createPipeline));
@@ -109,7 +116,7 @@ void CreatePipeline() {
     createPipeline.stage.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
     createPipeline.stage.stage = VK_SHADER_STAGE_COMPUTE_BIT;
     createPipeline.stage.pName = "main";
-    createPipeline.stage.module = CreateComputeShader();
+    createPipeline.stage.module = shader_module;
 
     if(
         vkCreateComputePipelines(
@@ -129,7 +136,8 @@ void CreatePipeline() {
 
 void DestroyPipeline()
 {
-    if(layout != VK_NULL_HANDLE) vkDestroyDescriptorSetLayout(LogicalDevice,layout, NULL);
     if(PipelineLayout != VK_NULL_HANDLE) vkDestroyPipelineLayout(LogicalDevice, PipelineLayout, NULL);
     if(pipeline != VK_NULL_HANDLE) vkDestroyPipeline(LogicalDevice, pipeline, NULL);
+    if(DescriptorSetLayout != VK_NULL_HANDLE) vkDestroyDescriptorSetLayout(LogicalDevice,DescriptorSetLayout, NULL);
+    if(shader_module != VK_NULL_HANDLE) vkDestroyShaderModule(LogicalDevice, shader_module, NULL);
 }
