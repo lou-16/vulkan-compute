@@ -2,24 +2,38 @@
 #include "vulkan/vk_platform.h"
 #include "log.h"
 #include "vulkan/vulkan_core.h"
+#include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 VkPhysicalDevice PhysicalDevice = VK_NULL_HANDLE;
 VkInstance Instance = VK_NULL_HANDLE;
 
+struct s_PhysicalDevices {
+    uint32_t count;
+    VkPhysicalDevice devices[];
+} s_PhysicalDevices;
 
-// void printUsefulInfoRegardingDevices(VkPhysicalDevice* devices, size_t len){    
-//     for(int i = 0; i < len; i++){
-//         printf("Device Index: %d\n", i);
-//         VkPhysicalDeviceProperties properties;
-//         memset(&properties, 0, sizeof(properties));
-//         vkGetPhysicalDeviceProperties(devices[i], &properties);
-//         printf("Device Name: %s\n", properties.deviceName);
-//         printf("Device ID: %s\n", properties.deviceID);
-//         printf("Device Type: %s\n", properties.deviceType);
-//     }
-// }
+struct s_PhysicalDevices* Devices;
+
+void IntialiseDevicesStruct () {
+    uint32_t count = 100;
+    Devices = malloc(sizeof(uint32_t) + count * sizeof(VkPhysicalDevice));
+}
+
+VkPhysicalDevice GetDesiredPhysicalDevice(VkPhysicalDevice device[]){
+    for(size_t i = 0; i < sizeof(device); i++) {
+        VkPhysicalDevice tmpDevice = device[i];
+        VkPhysicalDeviceProperties tmpDeviceProperties;
+        memset(&tmpDeviceProperties, 0, sizeof(tmpDeviceProperties));
+        vkGetPhysicalDeviceProperties(tmpDevice, &tmpDeviceProperties);
+        printf("device [%zu]: %s", i, tmpDeviceProperties.deviceName);
+        printf("checking if this device has compute capabilities...\n");
+        vkGetPhysicalDeviceQueueFamilyProperties(tmpDevice, uint32_t *pQueueFamilyPropertyCount, VkQueueFamilyProperties *pQueueFamilyProperties)        
+    }
+}
 
 void GetPhysicalDevice()
 {
@@ -38,6 +52,8 @@ void GetPhysicalDevice()
     }
 
     // printUsefulInfoRegardingDevices(devices, sizeof(devices) / sizeof(VkPhysicalDevice));
+
+    PhysicalDevice = GetDesiredPhysicalDevice(devices);
 
     PhysicalDevice = devices[0];
 
