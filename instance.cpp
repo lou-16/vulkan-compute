@@ -11,29 +11,6 @@
 VkPhysicalDevice PhysicalDevice = VK_NULL_HANDLE;
 VkInstance Instance = VK_NULL_HANDLE;
 
-struct s_PhysicalDevices {
-    uint32_t count;
-    VkPhysicalDevice devices[];
-} s_PhysicalDevices;
-
-struct s_PhysicalDevices* Devices;
-
-void IntialiseDevicesStruct () {
-    uint32_t count = 100;
-    Devices = malloc(sizeof(uint32_t) + count * sizeof(VkPhysicalDevice));
-}
-
-VkPhysicalDevice GetDesiredPhysicalDevice(VkPhysicalDevice device[]){
-    for(size_t i = 0; i < sizeof(device); i++) {
-        VkPhysicalDevice tmpDevice = device[i];
-        VkPhysicalDeviceProperties tmpDeviceProperties;
-        memset(&tmpDeviceProperties, 0, sizeof(tmpDeviceProperties));
-        vkGetPhysicalDeviceProperties(tmpDevice, &tmpDeviceProperties);
-        printf("device [%zu]: %s", i, tmpDeviceProperties.deviceName);
-        printf("checking if this device has compute capabilities...\n");
-        vkGetPhysicalDeviceQueueFamilyProperties(tmpDevice, uint32_t *pQueueFamilyPropertyCount, VkQueueFamilyProperties *pQueueFamilyProperties)        
-    }
-}
 
 void GetPhysicalDevice()
 {
@@ -53,7 +30,7 @@ void GetPhysicalDevice()
 
     // printUsefulInfoRegardingDevices(devices, sizeof(devices) / sizeof(VkPhysicalDevice));
 
-    PhysicalDevice = GetDesiredPhysicalDevice(devices);
+//    PhysicalDevice = GetDesiredPhysicalDevice(devices);
 
     PhysicalDevice = devices[0];
 
@@ -79,7 +56,8 @@ void CreateInstance(void)
         "VK_LAYER_KHRONOS_validation"
     };
 
-    VkInstanceCreateInfo createInfo = {0};
+    VkInstanceCreateInfo createInfo;
+    memset(&createInfo, 0, sizeof(VkInstanceCreateInfo));
 
     createInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
     createInfo.flags = VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR;

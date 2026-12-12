@@ -35,7 +35,7 @@ void PrepareCommandBuffer(void) {
 
     vkCmdBindPipeline(CommandBuf, VK_PIPELINE_BIND_POINT_COMPUTE, pipeline);
     vkCmdBindDescriptorSets(CommandBuf, VK_PIPELINE_BIND_POINT_COMPUTE, PipelineLayout, 0, 1, &DescriptorSet, 0, NULL);
-    vkCmdDispatch(CommandBuf, 1, 1, 1);
+    vkCmdDispatch(CommandBuf, 1000, 1, 1);
    
     if(vkEndCommandBuffer(CommandBuf) != VK_SUCCESS){
         Log("info","failed to end command buffer\n");

@@ -1,3 +1,5 @@
+#pragma once
+
 #include "vulkan/vulkan_core.h"
 #include <string.h>
 #include <stdint.h>
@@ -15,4 +17,4 @@ extern VkQueue ComputingQueue;
 extern VkCommandPool CommandPool;
 extern VkDescriptorPool descriptorPool;
 
-uint32_t computeQueueFamilyIndex;
+extern uint32_t computeQueueFamilyIndex;

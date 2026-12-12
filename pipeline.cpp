@@ -48,7 +48,7 @@ VkShaderModule CreateComputeShader()
 void CreateDescriptorSetLayout(void) 
 {
 
-    VkDescriptorSetLayoutBinding bindings[2] = {{
+    VkDescriptorSetLayoutBinding bindings[] = {{
         .binding = 0, 
         .descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
         .descriptorCount = 1,
