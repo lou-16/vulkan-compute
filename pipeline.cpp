@@ -58,6 +58,10 @@ void CreateDescriptorSetLayout(void)
         .descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
         .descriptorCount = 1,
         .stageFlags = VK_SHADER_STAGE_COMPUTE_BIT
+    // }, {
+    //     .binding = 2,
+    //     .descriptorType = VK_DESCRIPTOR_TYPE_
+    // 
     }};
 
     VkDescriptorSetLayoutCreateInfo createInfo;
